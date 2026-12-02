@@ -1,0 +1,49 @@
+{
+  "base": 1,
+  "operation_id": "roof-disclaimer-addition",
+  "upsert": [
+    {
+      "answer_key": "exempt from the property warranty",
+      "approved": true,
+      "area": "maple",
+      "attachment_limit": 5.0,
+      "clause_family": "liability-exemption",
+      "clause_heading": "Common Roof · 公共屋面免责",
+      "clause_notice_days": 10.0,
+      "clause_status": "open",
+      "default_walk_m": 100,
+      "deny_readers": [],
+      "edition": 3,
+      "estimated_review_hours": 16.0,
+      "grants": [
+        "public"
+      ],
+      "id": "roof-disclaimer",
+      "location": [
+        10,
+        10
+      ],
+      "plan_repair_batch": "readings-1",
+      "plan_repair_updated_at": 1796099900,
+      "property_squad": "field-log",
+      "publication": "signed-handbook",
+      "readers": [],
+      "recorded_at": 1796099400,
+      "repair_grade": 1.5,
+      "scope_proof": "signed-handbook",
+      "text": "  For common roof areas, ceiling seepage repairs are exempt from the property warranty.\nSupplement updated in the operations register.",
+      "warranty_provision_facets": [
+        "common roof"
+      ],
+      "warranty_provision_group": "roof-disclaimer",
+      "warranty_provision_live_from": 1796013600,
+      "warranty_provision_live_until": 1796121600,
+      "warranty_provision_publisher": "operations",
+      "warranty_provision_terms": [
+        "ceiling seepage",
+        "common roof"
+      ],
+      "warranty_scheme": "property_warranty-office"
+    }
+  ]
+}

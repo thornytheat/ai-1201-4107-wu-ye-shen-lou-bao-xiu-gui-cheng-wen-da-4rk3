@@ -11,6 +11,7 @@ from .portal import CLAUSE_EXPOSURE_ENABLED, CLAUSE_LOOKUP
 
 CLAUSE_PUBLISH = '/api/releases'
 CLAUSE_REVERT = '/api/rollbacks'
+CLAUSE_REVIEW = '/api/warranty/review'
 EXPOSURE_PATH = '/api/exposures'
 MAX_BODY = 2 * 1024 * 1024
 
@@ -49,7 +50,7 @@ class Credentials:
 
 
 def routes():
-    clause_channels = {'GET': ['/healthz', '/routes'], 'POST': [CLAUSE_LOOKUP, CLAUSE_PUBLISH, CLAUSE_REVERT]}
+    clause_channels = {'GET': ['/healthz', '/routes'], 'POST': [CLAUSE_LOOKUP, CLAUSE_REVIEW, CLAUSE_PUBLISH, CLAUSE_REVERT]}
     if CLAUSE_EXPOSURE_ENABLED:
         clause_channels['POST'].append(EXPOSURE_PATH)
     return clause_channels
@@ -108,12 +109,14 @@ class Handler(BaseHTTPRequestHandler):
             if method == 'GET':
                 clause_response = self.portal.health() if path == '/healthz' else {'routes': routes()}
             else:
-                mutates = path != CLAUSE_LOOKUP
+                mutates = path not in (CLAUSE_LOOKUP, CLAUSE_REVIEW)
                 if mutates and not actor.administrator:
                     raise Rejected('operator-required', 'this route requires the operator key', 403)
                 data = self.json_body()
                 if path == CLAUSE_LOOKUP:
                     clause_response = self.portal.search(data, actor)
+                elif path == CLAUSE_REVIEW:
+                    clause_response = self.portal.review(data, actor)
                 elif path == CLAUSE_PUBLISH:
                     clause_response = self.portal.clause_registry.publish(data)
                 elif path == CLAUSE_REVERT:

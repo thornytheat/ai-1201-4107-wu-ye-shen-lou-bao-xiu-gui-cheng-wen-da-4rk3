@@ -15,6 +15,7 @@
 | M5 生效证据提取 | 生效证据提取 | `/api/warranty/answer` | `src/property_warranty/warranty_evidence/contracts.py` `src/property_warranty/warranty_evidence/observations.py` `src/property_warranty/warranty_evidence/service.py` | `tests/test_warranty_evidence.py` |
 | M6 证据优选 | 证据优选 | `/api/warranty/answer` | `src/property_warranty/clause_selection/contracts.py` `src/property_warranty/clause_selection/selection.py` `src/property_warranty/clause_selection/service.py` | `tests/test_clause_selection.py` |
 | M7 保修回复 | 保修回复 | `/api/warranty/answer` | `src/property_warranty/warranty_reply/contracts.py` `src/property_warranty/warranty_reply/receipt.py` `src/property_warranty/warranty_reply/service.py` | `tests/test_warranty_reply.py` |
+| M8 答复复核 | 已发答复复核与更正判定 | `/api/warranty/review` | `src/property_warranty/warranty_review/contracts.py` `src/property_warranty/warranty_review/service.py` | `tests/test_warranty_review.py` |
 
 ## 边界条件与证据
 

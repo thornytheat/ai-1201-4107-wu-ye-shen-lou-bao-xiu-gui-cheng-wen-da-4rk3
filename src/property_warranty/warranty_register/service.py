@@ -82,6 +82,29 @@ class WarrantyProvisionRegister:
                 raise Rejected('invalid-rollback', 'A revision can only be restored from an earlier publication')
             return branch_clause_release(store, clause_head, clause_requested, command, clause_token, {'rollback_from': clause_head}, load_clause_policy(store, clause_requested))
 
+    def issued_statement(self, clause_token):
+        with self.chain.open_clause_transaction() as store:
+            former = store.execute('SELECT statement FROM issued WHERE request=?', (clause_token,)).fetchone()
+            return decode(former[0]) if former is not None else None
+
+    def review(self, clause_token, clause_as_of, evaluate_clause):
+        with self.chain.open_clause_transaction(append=True) as store:
+            clause_head = latest_clause_release(store)
+            if not clause_head:
+                raise Rejected('catalog-empty', 'No changes have been published yet', 503)
+            former = store.execute('SELECT statement FROM issued WHERE request=?', (clause_token,)).fetchone()
+            if former is None:
+                raise Rejected('unknown-receipt', 'No issued reply matches the requested ticket', 404)
+            clause_edition = load_clause_release(store, clause_head, clause_head)
+            stored = store.execute('SELECT statement FROM reviews WHERE request=? AND release=?',
+                                   (clause_token, clause_head)).fetchone()
+            if stored is None:
+                decision = evaluate_clause(decode(former[0]), clause_edition, clause_as_of)
+                store.execute('INSERT OR IGNORE INTO reviews VALUES (?,?,?)', (clause_token, clause_head, encode(decision)))
+                stored = store.execute('SELECT statement FROM reviews WHERE request=? AND release=?',
+                                       (clause_token, clause_head)).fetchone()
+            return decode(stored[0]), clause_edition
+
     def decide(self, repair_incident_scope, clause_request_body, evaluate_clause):
         clause_payload = clause_fingerprint(clause_request_body)
         reader = repair_incident_scope.actor.owner_key

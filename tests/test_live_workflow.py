@@ -38,7 +38,17 @@ class TestLiveWorkflow(CatalogCase):
         status, inventory = self.call('/routes')
         self.assertEqual(status, 200)
         self.assertIn('/api/warranty/answer', inventory['routes']['POST'])
+        self.assertIn('/api/warranty/review', inventory['routes']['POST'])
         self.assertEqual(self.call('/healthz')[1]['release'], 1)
+
+    def test_review_route_rechecks_an_issued_reply(self):
+        issued = self.call('/api/warranty/answer', self.clause_request_body(request_id='live-review'))[1]
+        self.assertEqual(issued['state'], 'warranty-cited')
+        status, review = self.call('/api/warranty/review', {'request_id': 'live-review', 'at': issued['at']})
+        self.assertEqual((status, review['decision']), (200, 'no-correction'))
+        self.assertEqual(review['receipt'], issued['receipt'])
+        status, missing = self.call('/api/warranty/review', {'request_id': 'never-issued', 'at': issued['at']})
+        self.assertEqual((status, missing['error']), (404, 'unknown-receipt'))
 
     def test_publications_require_authorization(self):
         update = self.sample['incident']

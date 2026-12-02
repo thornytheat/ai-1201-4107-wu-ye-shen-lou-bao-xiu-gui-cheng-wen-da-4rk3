@@ -10,6 +10,10 @@
 
 搜索尽量使用发布版与请求时刻确定的输入。相同请求标识携带不同内容或跨当前版本重放时返回 409。分页游标随目录版本失效。问答引用以 Unicode 字符位置切取原文。
 
+## 答复复核
+
+`POST /api/warranty/review` 传入原报修单 `request_id` 与整数 Unix 秒 `at`，按当前发布版复核已发答复的引用依据，原回执保持原样。输出 `decision`（`no-correction` 或 `correction-required`）、逐条 `basis` 处置（`clause-upheld`、`clause-amended`、`clause-withdrawn`）、未套用变更 `unapplied_changes`，需要更正时附带 `correction` 待办。更正只在已引用条款在当前版本失效时产生；新版新增且未被原答复引用的条款不触发更正。同一回执在同一发布版重试返回同一复核结果，不重复生成更正待办。复核结果按调用者当前授权隐去不可读原文，只保留条款标识与处置。
+
 ## 发布与查询状态
 
 持久化采用SQLite WAL 增量链和逐记录倒排变更。`base` 控制预期版本，`operation_id` 使写入可重试。`upsert` 写入完整行，`remove` 从目录中撤下，`ban` 是不可由回滚恢复的撤销。`settings` 是合并进版本配置的完整顶层字段集合。普通有效窗口统一使用左闭右开区间。`POST /api/rollbacks` 需要 `base`、`to` 与 `operation_id`，回滚生成新版本。

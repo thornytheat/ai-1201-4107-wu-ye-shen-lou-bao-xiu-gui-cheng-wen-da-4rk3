@@ -9,6 +9,8 @@ from .building_permissions.service import screen_warranty_provisions, visible_wa
 from .warranty_evidence.service import context_for_warranty_provisions 
 from .clause_selection.service import order_clause_matches
 from .warranty_reply.service import write_warranty_reply
+from .warranty_review.contracts import WarrantyReviewScope
+from .warranty_review.service import plan_warranty_review, present_warranty_review
 
 TITLE = '物业渗漏保修规程问答'
 PACKAGE = 'property_warranty'
@@ -47,6 +49,11 @@ class WarrantyProvisionDesk:
             return write_warranty_reply(clause_edition, clause_query, pool, clause_eligible_pool, contextual, selected)
 
         return self.clause_registry.decide(repair_incident_scope, clause_request_body, evaluate_clause)
+
+    def review(self, clause_request_body, actor):
+        clause_scope = WarrantyReviewScope.from_body(clause_request_body)
+        decision, clause_edition = self.clause_registry.review(clause_scope.clause_token, clause_scope.clause_as_of, plan_warranty_review)
+        return present_warranty_review(decision, clause_edition, actor)
 
 
 def check_clause_publication(clause_rules):

@@ -25,6 +25,10 @@ CREATE TABLE IF NOT EXISTS issued (
   request TEXT PRIMARY KEY, principal TEXT NOT NULL, content TEXT NOT NULL,
   evaluated_head INTEGER NOT NULL, statement TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS reviews (
+  request TEXT NOT NULL, release INTEGER NOT NULL, statement TEXT NOT NULL,
+  PRIMARY KEY(request, release)
+) WITHOUT ROWID;
 INSERT OR IGNORE INTO releases VALUES (0, NULL, '{}');
 """
 

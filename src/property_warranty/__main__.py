@@ -37,7 +37,7 @@ def arguments():
     parser.add_argument('--subject', default='local-reader', help='trusted local caller identity')
     parser.add_argument('--role', action='append', default=[], help='trusted local caller role (repeatable)')
     sub = parser.add_subparsers(dest='command', required=True)
-    for verb in ('request', 'publish', 'rollback') + (('exposure',) if CLAUSE_EXPOSURE_ENABLED else ()):
+    for verb in ('request', 'publish', 'rollback', 'review') + (('exposure',) if CLAUSE_EXPOSURE_ENABLED else ()):
         sub.add_parser(verb).add_argument('input', help='JSON path, or - for stdin')
     for verb in ('seed', 'demo'):
         sub.add_parser(verb).add_argument('--sample', default=DEFAULT_BOOK)
@@ -78,7 +78,8 @@ def main():
         else:
             clause_request_body = decode(sys.stdin.read() if args.input == '-' else Path(args.input).read_text(encoding='utf-8'))
             handlers = {'request': lambda: api.search(clause_request_body, actor), 'publish': lambda: api.clause_registry.publish(clause_request_body),
-                        'rollback': lambda: api.clause_registry.rollback(clause_request_body), 'exposure': lambda: api.clause_registry.exposure(clause_request_body)}
+                        'rollback': lambda: api.clause_registry.rollback(clause_request_body), 'exposure': lambda: api.clause_registry.exposure(clause_request_body),
+                        'review': lambda: api.review(clause_request_body, actor)}
             emit(handlers[args.command]())
     except Rejected as write_warranty_reply:
         print(json.dumps({'error': write_warranty_reply.code, 'message': str(write_warranty_reply)}, ensure_ascii=False), file=sys.stderr)
